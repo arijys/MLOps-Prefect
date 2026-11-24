@@ -82,6 +82,12 @@ def test_task():
     subprocess.run(
         [sys.executable, "-m", "pytest", "test_pipeline.py", "-v"], check=True
     )
+@task
+def git_task():
+    subprocess.run(
+        ["git", "pull", "--ff-only", "origin", "main"],
+        check=True
+    )
 
 
 # ==============================
@@ -91,13 +97,16 @@ def test_task():
 
 @flow(name="all")
 def all_flow():
+    git_task()
     install_task()
     code_flow()
+
     X_train, X_test, y_train, y_test = prepare_task()
+
     model = train_task(X_train, y_train)
+
     save_task(model)
     evaluate_task(model, X_test, y_test)
-
 
 @flow(name="train")
 def train_flow():
