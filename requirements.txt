@@ -6,3 +6,9 @@ black
 flake8
 bandit
 pytest
+numpy
+matplotlib
+jupyter
+mlflow
+fastapi
+uvicorn

@@ -12,7 +12,7 @@ from main import (
     load_model,
 )
 
-DATA_PATH = "adult.data"
+DATA_PATH = "data/adult.data"
 MODEL_PATH = "models/adult_model.pkl"
 
 
@@ -82,13 +82,26 @@ def test_task():
     subprocess.run(
         [sys.executable, "-m", "pytest", "test_pipeline.py", "-v"], check=True
     )
+
+
 @task
 def git_task():
+    subprocess.run(["git", "pull", "--ff-only", "origin", "main"], check=True)
+@task
+def api_task():
     subprocess.run(
-        ["git", "pull", "--ff-only", "origin", "main"],
-        check=True
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ],
+        check=True,
     )
-
 
 # ==============================
 # FLOWS
@@ -107,6 +120,7 @@ def all_flow():
 
     save_task(model)
     evaluate_task(model, X_test, y_test)
+
 
 @flow(name="train")
 def train_flow():
@@ -129,16 +143,21 @@ def code_flow():
     security_task()
     test_task()
 
-
+@flow(name="api")
+def api_flow():
+    api_task()
 # ==============================
 # EXECUTION
 # ==============================
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
-        "--flow", choices=["all", "train", "evaluate", "code"], default="all"
+        "--flow",
+        choices=["all", "train", "evaluate", "code", "api"],
+        default="all"
     )
 
     args = parser.parse_args()
@@ -151,5 +170,10 @@ if __name__ == "__main__":
 
     elif args.flow == "evaluate":
         evaluate_flow()
+
     elif args.flow == "code":
         code_flow()
+
+    elif args.flow == "api":
+        api_flow()
+

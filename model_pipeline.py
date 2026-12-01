@@ -101,3 +101,7 @@ def save_model(model, path="models/adult_model.pkl"):
 def load_model(path="models/adult_model.pkl"):
     """Charger un modele sauvegarde."""
     return joblib.load(path)
+def predict(model, features):
+    X_new = pd.DataFrame([features])
+    prediction = model.predict(X_new)
+    return prediction[0]
