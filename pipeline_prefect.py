@@ -12,7 +12,7 @@ from main import (
     load_model,
 )
 
-DATA_PATH = "data/adult.data"
+DATA_PATH = "adult.data"
 MODEL_PATH = "models/adult_model.pkl"
 
 
@@ -102,7 +102,23 @@ def api_task():
         ],
         check=True,
     )
-
+@task
+def mlflow_task():
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "mlflow",
+            "ui",
+            "--backend-store-uri",
+            "sqlite:///mlflow.db",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "5000",
+        ],
+        check=True,
+    )
 # ==============================
 # FLOWS
 # ==============================
@@ -146,6 +162,11 @@ def code_flow():
 @flow(name="api")
 def api_flow():
     api_task()
+
+@flow(name="mlflow")
+def mlflow_flow():
+    mlflow_task()
+
 # ==============================
 # EXECUTION
 # ==============================
@@ -156,7 +177,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--flow",
-        choices=["all", "train", "evaluate", "code", "api"],
+        choices=["all", "train", "evaluate", "code", "api","mlflow"],
         default="all"
     )
 
@@ -177,3 +198,5 @@ if __name__ == "__main__":
     elif args.flow == "api":
         api_flow()
 
+    elif args.flow == "mlflow":
+        mlflow_flow()
